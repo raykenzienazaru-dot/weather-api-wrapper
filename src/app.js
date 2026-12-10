@@ -39,20 +39,8 @@ app.get('/', (req, res) => {
 // Deep Health Check Endpoint
 app.get('/health', async (req, res) => {
   try {
-    if (!redisClient.isReady) {
-      return res.status(503).json({
-        status: 'ERROR',
-        timestamp: new Date().toISOString(),
-        uptime: Math.floor(process.uptime()),
-        dependencies: {
-          redis: 'disconnected',
-        },
-      });
-    }
-
-    // Uji koneksi aktif ke Redis Server
-    const redisPing = await redisClient.ping();
-    const isRedisHealthy = redisPing === 'PONG';
+    const isReady = await redisClient.ensureReady();
+    const isRedisHealthy = isReady && (await redisClient.ping()) === 'PONG';
 
     if (!isRedisHealthy) {
       return res.status(503).json({

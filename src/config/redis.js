@@ -17,12 +17,48 @@ client.on('error', (err) => {
 });
 client.on('connect', () => console.log('[REDIS] Terhubung ke Redis Server'));
 
-(async () => {
-  try {
-    await client.connect();
-  } catch (err) {
-    console.error('[REDIS CONNECT ERROR]', err.message || err.code || 'Gagal terhubung ke Redis');
+let connectPromise = null;
+
+const startConnect = () => {
+  if (client.isReady) return Promise.resolve();
+  if (!connectPromise) {
+    connectPromise = client
+      .connect()
+      .catch((err) => {
+        console.error('[REDIS CONNECT ERROR]', err.message || err.code || 'Gagal terhubung ke Redis');
+      })
+      .finally(() => {
+        connectPromise = null;
+      });
   }
-})();
+  return connectPromise;
+};
+
+/**
+ * Menunggu handshake koneksi awal Redis selesai (mencegah race condition saat cold start serverless).
+ * @param {number} timeoutMs
+ * @returns {Promise<boolean>}
+ */
+client.ensureReady = async (timeoutMs = 3000) => {
+  if (client.isReady) return true;
+  if (!connectPromise) return false;
+
+  let timer;
+  try {
+    await Promise.race([
+      connectPromise,
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, timeoutMs);
+        if (timer.unref) timer.unref();
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+
+  return client.isReady;
+};
+
+startConnect();
 
 module.exports = client;

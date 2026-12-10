@@ -4,11 +4,9 @@ Penyedia layanan API Wrapper cuaca berbasis Node.js dan Express.js yang terinteg
 
 ## Live Deployment
 
-*(Perbarui tautan di bawah setelah Anda melakukan deployment ke Render pada Tahap 25 & 30)*
-
-- **Base URL:** `https://weather-api-wrapper-xxxx.onrender.com`
-- **Health Check:** `https://weather-api-wrapper-xxxx.onrender.com/health`
-- **Sample Weather Endpoint:** `https://weather-api-wrapper-xxxx.onrender.com/weather/Jakarta`
+- **Base URL:** `https://weather-api-wrapper-eta.vercel.app`
+- **Health Check:** `https://weather-api-wrapper-eta.vercel.app/health`
+- **Sample Weather Endpoint:** `https://weather-api-wrapper-eta.vercel.app/weather/Jakarta`
 
 ## Fitur Utama
 

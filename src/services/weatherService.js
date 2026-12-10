@@ -23,8 +23,10 @@ const fetchWeatherData = async (city) => {
   const normalizedCity = cleanCity.toLowerCase();
   const cacheKey = `weather:${normalizedCity}`;
 
+  const isRedisReady = await redisClient.ensureReady();
+
   // 1. Cek apakah data tersedia di Redis (jika koneksi Redis aktif)
-  if (redisClient.isReady) {
+  if (isRedisReady) {
     try {
       const cachedData = await redisClient.get(cacheKey);
       if (cachedData) {
@@ -67,7 +69,7 @@ const fetchWeatherData = async (city) => {
   };
 
   // 3. Simpan ke Redis dengan durasi kadaluwarsa (TTL) dalam detik
-  if (redisClient.isReady) {
+  if (isRedisReady || redisClient.isReady) {
     try {
       await redisClient.set(cacheKey, JSON.stringify(transformedData), {
         EX: config.CACHE_TTL,
